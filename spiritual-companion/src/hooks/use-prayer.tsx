@@ -1,5 +1,7 @@
-import { useState, useEffect } from "react";
-import { Geolocation } from '@capacitor/geolocation';
+import React, { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { createContext, useContext } from "react";
+import { toast } from "sonner";
 
 interface Location {
   latitude: number;
@@ -32,9 +34,15 @@ interface PrayerData {
   };
 }
 
-import { useQuery } from "@tanstack/react-query";
+const LocationContext = createContext<{
+  location: Location | null;
+  error: string | null;
+  loading: boolean;
+  refreshLocation: () => void;
+  setManualLocation: (loc: Location) => void;
+} | null>(null);
 
-export function useLocation() {
+export function LocationProvider({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useState<Location | null>(() => {
     const saved = localStorage.getItem("user-location");
     return saved ? JSON.parse(saved) : null;
@@ -42,37 +50,79 @@ export function useLocation() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(!location);
 
-  useEffect(() => {
-    const fetchGeoData = async (lat: number, lng: number) => {
-      try {
-        const res = await fetch(
-          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`
-        );
-        const data = await res.json();
-        return {
-          city: data.city || data.locality || data.principalSubdivision || "Unknown City",
-          country: data.countryName || "Unknown Country",
-        };
-      } catch (err) {
-        console.error("Reverse geocoding failed", err);
-        return { city: "Unknown City", country: "Unknown Country" };
-      }
-    };
+  const setManualLocation = (loc: Location) => {
+    setLocation(loc);
+    localStorage.setItem("user-location", JSON.stringify(loc));
+    setError(null);
+    toast.success(`Location set to ${loc.city}`);
+  };
 
-    const getLocation = async (retryCount = 0) => {
-      try {
-        // Request permissions explicitly
-        const perms = await Geolocation.checkPermissions();
-        if (perms.location !== 'granted') {
-          await Geolocation.requestPermissions();
-        }
-
-        const pos = await Geolocation.getCurrentPosition({
-          enableHighAccuracy: true,
-          timeout: 15000, // Increased timeout 
-          maximumAge: 0 // Force fresh location
-        });
+  const fetchGeoData = async (lat: number, lng: number) => {
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`
+      );
+      const data = await res.json();
+      const addr = data.address;
+      
+      const specificLocality = 
+        addr.county || 
+        addr.neighbourhood || 
+        addr.suburb || 
+        addr.village || 
+        addr.hamlet || 
+        addr.locality || 
+        addr.residential ||
+        addr.suburb_district ||
+        addr.city_district || 
+        addr.town || 
+        addr.city || 
+        addr.state_district || 
+        "Unknown Locality";
         
+      const country = addr.country || "Unknown Country";
+      
+      return {
+        city: specificLocality,
+        country: country,
+      };
+    } catch (err) {
+      console.error("Reverse geocoding failed", err);
+      return { city: "Unknown City", country: "Unknown Country" };
+    }
+  };
+
+  const fetchIpLocation = async () => {
+    try {
+      const res = await fetch("https://ipapi.co/json/");
+      const data = await res.json();
+      if (data.latitude && data.longitude) {
+        return {
+          latitude: data.latitude,
+          longitude: data.longitude,
+          city: data.city || "Unknown City",
+          country: data.country_name || "Unknown Country"
+        };
+      }
+      return null;
+    } catch (err) {
+      console.error("IP Geolocation failed", err);
+      return null;
+    }
+  };
+
+  const getLocation = async () => {
+    setLoading(true);
+    setError(null);
+    
+    if (!navigator.geolocation) {
+      setError("Geolocation not supported");
+      setLoading(false);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
         const { latitude, longitude } = pos.coords;
         const geoData = await fetchGeoData(latitude, longitude);
 
@@ -84,31 +134,54 @@ export function useLocation() {
 
         setLocation(newLoc);
         localStorage.setItem("user-location", JSON.stringify(newLoc));
-        setLoading(false);
         setError(null);
-      } catch (err: any) {
-        console.error(`Error getting location (attempt ${retryCount + 1}):`, err);
+        toast.success(`Location updated: ${newLoc.city}`);
+        setLoading(false);
+      },
+      async (err) => {
+        console.warn(`GPS Location failed:`, err.message);
         
-        if (retryCount < 2) {
-          // Retry twice
-          setTimeout(() => getLocation(retryCount + 1), 2000);
-          return;
-        }
-
-        setError(err.message || "Could not determine location");
-        if (!location) {
+        // Try IP fallback
+        const ipLoc = await fetchIpLocation();
+        if (ipLoc) {
+          setLocation(ipLoc);
+          localStorage.setItem("user-location", JSON.stringify(ipLoc));
+          setError(null);
+        } else if (!location) {
           const fallback = { latitude: 21.4225, longitude: 39.8262, city: "Mecca", country: "Saudi Arabia" };
           setLocation(fallback);
           localStorage.setItem("user-location", JSON.stringify(fallback));
+          setError("Using fallback (Mecca)");
         }
         setLoading(false);
-      }
-    };
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
 
+  useEffect(() => {
+    if (!location) {
+      getLocation();
+    }
+  }, []);
+
+  const refreshLocation = () => {
     getLocation();
-  }, [location === null]); // Re-run if location is explicitly cleared or null
+  };
 
-  return { location, error, loading };
+  return (
+    <LocationContext.Provider value={{ location, error, loading, refreshLocation, setManualLocation }}>
+      {children}
+    </LocationContext.Provider>
+  );
+}
+
+export function useLocation() {
+  const context = useContext(LocationContext);
+  if (!context) {
+    throw new Error("useLocation must be used within a LocationProvider");
+  }
+  return context;
 }
 
 export function usePrayerTimes(location: Location | null) {
@@ -163,7 +236,6 @@ export function getCurrentPrayer(timings: PrayerTimes | undefined): { current: s
     }
   }
 
-  // After Isha — next is Fajr (tomorrow)
   const fajrMinutes = toMinutes(timings.Fajr);
   const diff = 24 * 60 - nowMinutes + fajrMinutes;
   const hours = Math.floor(diff / 60);

@@ -15,6 +15,9 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@kids": path.resolve(__dirname, "./src/kids-playland"),
+      "@tanstack/react-router": path.resolve(__dirname, "./src/kids-playland/router-mock.tsx"),
+      "@tanstack/react-start": path.resolve(__dirname, "./src/kids-playland/router-mock.tsx"),
     },
   },
 }));

@@ -1,4 +1,4 @@
-import { Home, Clock, Compass, CircleDot, BookOpen, Calendar, Bell, Settings } from "lucide-react";
+import { Home, Clock, Compass, BookOpen, Settings, LayoutGrid, Heart, Calendar, BookMarked, HelpCircle, MessageCircle, Calculator, Baby, Pencil, PenTool, Bell, BookOpenText, Image, MapPin, Moon } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
 
@@ -10,7 +10,7 @@ interface BottomNavProps {
 const primaryTabs = [
   { id: "home", icon: Home, label: "Home" },
   { id: "prayer", icon: Clock, label: "Prayer" },
-  { id: "tasbeeh", icon: CircleDot, label: "Tasbeeh" },
+  { id: "tasbeeh", icon: LayoutGrid, label: "Tasbeeh" },
   { id: "duas", icon: BookOpen, label: "Duas" },
   { id: "more", icon: Settings, label: "More" },
 ];
@@ -18,7 +18,19 @@ const primaryTabs = [
 const moreTabs = [
   { id: "qibla", icon: Compass, label: "Qibla" },
   { id: "calendar", icon: Calendar, label: "Calendar" },
+  { id: "stories", icon: BookOpenText, label: "Stories" },
   { id: "reminders", icon: Bell, label: "Reminders" },
+  { id: "names", icon: Heart, label: "99 Names" },
+  { id: "hadith", label: "Daily Hadith", icon: MessageCircle, color: "text-amber-500", bg: "bg-amber-500/10" },
+  { id: "quran", label: "Quran Tracker", icon: BookMarked, color: "text-emerald-500", bg: "bg-emerald-500/10" },
+  { id: "quiz", label: "Islamic Quiz", icon: HelpCircle, color: "text-indigo-500", bg: "bg-indigo-500/10" },
+  { id: "zakat", label: "Zakat Calc", icon: Calculator, color: "text-blue-500", bg: "bg-blue-500/10" },
+  { id: "journal", label: "Gratitude", icon: Pencil, color: "text-rose-500", bg: "bg-rose-500/10" },
+  { id: "kids", label: "Kids Zone", icon: Baby, color: "text-orange-500", bg: "bg-orange-500/10" },
+  { id: "diary", label: "AI Diary", icon: PenTool, color: "text-purple-500", bg: "bg-purple-500/10" },
+  { id: "wallpaper", label: "Wallpapers", icon: Image, color: "text-violet-500", bg: "bg-violet-500/10" },
+  { id: "hajj", label: "Hajj Guide", icon: MapPin, color: "text-emerald-600", bg: "bg-emerald-600/10" },
+  { id: "ramadan", label: "Ramadan", icon: Moon, color: "text-indigo-500", bg: "bg-indigo-500/10" },
   { id: "settings", icon: Settings, label: "Settings" },
 ];
 

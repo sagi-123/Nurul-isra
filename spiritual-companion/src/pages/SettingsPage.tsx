@@ -1,19 +1,20 @@
 import { motion } from "framer-motion";
 import { useTheme } from "@/hooks/use-theme";
 import { useTasbeeh } from "@/hooks/use-tasbeeh";
-import { Moon, Sun, RotateCcw, MapPin, Bell, LogOut } from "lucide-react";
+import { Moon, Sun, RotateCcw, MapPin, Bell, LogOut, Star, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useLocation, usePrayerTimes } from "@/hooks/use-prayer";
 import { useAdhan } from "@/hooks/use-adhan";
 import { useAuth } from "@/hooks/use-auth";
 
-export default function SettingsPage() {
+export default function SettingsPage({ onNavigate }: { onNavigate?: (tab: string) => void }) {
   const { isDark, toggle } = useTheme();
   const { reset } = useTasbeeh();
-  const { location } = useLocation();
+  const { location, loading, error, refreshLocation } = useLocation();
   const { prayerData } = usePrayerTimes(location);
   const { isEnabled: adhanEnabled, toggleAdhan, isUnlocked, unlockAudio } = useAdhan(prayerData?.timings);
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
+  const fullName = user?.user_metadata?.full_name || "Guest User";
 
   const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem("prayer-notifications");
@@ -28,7 +29,21 @@ export default function SettingsPage() {
 
   return (
     <div className="px-4 pt-4 pb-2 space-y-4 animate-fade-in">
-      <h1 className="font-arabic text-xl text-foreground">Settings</h1>
+      <div className="flex items-center justify-between mb-2">
+        <h1 className="font-arabic text-xl text-foreground">Settings</h1>
+      </div>
+
+      {/* User Profile Summary */}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="islamic-card p-5 flex items-center gap-4">
+        <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-primary/20 shadow-lg shrink-0">
+          <img src="/logo.png" alt="Profile" className="w-full h-full object-cover" />
+        </div>
+        <div className="flex-1">
+          <h2 className="font-bold text-lg text-foreground">{fullName}</h2>
+          <p className="text-xs text-muted-foreground">{user?.email}</p>
+        </div>
+      </motion.div>
+
 
       {/* Theme */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="islamic-card p-4">
@@ -126,17 +141,34 @@ export default function SettingsPage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="islamic-card p-4"
+        className="islamic-card p-4 space-y-4"
       >
-        <div className="flex items-center gap-3">
-          <MapPin size={20} className="text-accent" />
-          <div>
-            <p className="text-sm font-medium text-foreground">Location</p>
-            <p className="text-xs text-muted-foreground">
-              {location?.city ? `${location.city}, ${location.country}` : "Using device GPS for prayer times"}
-            </p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <MapPin size={20} className="text-accent" />
+            <div>
+              <p className="text-sm font-medium text-foreground">Location</p>
+              <p className="text-xs text-muted-foreground">
+                {loading ? "Detecting location..." : (location?.city ? `${location.city}, ${location.country}` : "Using device GPS for prayer times")}
+              </p>
+              {location?.latitude && (
+                <p className="text-[9px] text-muted-foreground/60 mt-0.5">
+                  Lat: {location.latitude.toFixed(4)}, Lng: {location.longitude.toFixed(4)}
+                </p>
+              )}
+            </div>
           </div>
+          <button
+            onClick={refreshLocation}
+            disabled={loading}
+            className={`p-2 rounded-full hover:bg-muted transition-colors ${loading ? "animate-spin opacity-50" : ""}`}
+            title="Refresh Location"
+          >
+            <RotateCcw size={16} className="text-accent" />
+          </button>
         </div>
+
+        {error && <p className="text-[10px] text-destructive mt-2">{error}</p>}
       </motion.div>
 
       {/* Reset Tasbeeh */}
@@ -176,7 +208,7 @@ export default function SettingsPage() {
       </motion.div>
 
       <p className="text-center text-xs text-muted-foreground pt-4">
-        ﷽ · Islamic Companion v1.0
+        ﷽ · Nurul Isra v1.0.1
       </p>
     </div>
   );

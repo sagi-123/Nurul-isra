@@ -10,6 +10,22 @@ const DuasPage = lazy(() => import("./DuasPage"));
 const CalendarPage = lazy(() => import("./CalendarPage"));
 const RemindersPage = lazy(() => import("./RemindersPage"));
 const SettingsPage = lazy(() => import("./SettingsPage"));
+const StoriesPage = lazy(() => import("./StoriesPage"));
+const NamesPage = lazy(() => import("./NamesPage"));
+const HadithPage = lazy(() => import("./HadithPage"));
+const QuranTrackerPage = lazy(() => import("./QuranTrackerPage"));
+const QuizPage = lazy(() => import("./QuizPage"));
+const ZakatPage = lazy(() => import("./ZakatPage"));
+const JournalPage = lazy(() => import("./JournalPage"));
+const KidsZonePage = lazy(() => import("./KidsZonePage"));
+const DiaryPage = lazy(() => import("./DiaryPage"));
+const WallpaperPage = lazy(() => import("./WallpaperPage"));
+const HajjGuidePage = lazy(() => import("./HajjGuidePage"));
+const GamesPage = lazy(() => import("./GamesPage"));
+const RamadanPlannerPage = lazy(() => import("./RamadanPlannerPage"));
+const MissingLetterActivity = lazy(() => import("./activitypage.tsx/act"));
+const SoundCheckActivity = lazy(() => import("./activitypage.tsx/audio"));
+const MatchActivity = lazy(() => import("./activitypage.tsx/match"));
 
 const pages: Record<string, React.LazyExoticComponent<React.ComponentType<{ onNavigate?: (tab: string) => void }>>> = {
   home: HomePage,
@@ -20,6 +36,22 @@ const pages: Record<string, React.LazyExoticComponent<React.ComponentType<{ onNa
   calendar: CalendarPage,
   reminders: RemindersPage,
   settings: SettingsPage,
+  stories: StoriesPage,
+  names: NamesPage,
+  hadith: HadithPage,
+  quran: QuranTrackerPage,
+  quiz: QuizPage,
+  zakat: ZakatPage,
+  journal: JournalPage,
+  kids: KidsZonePage,
+  diary: DiaryPage,
+  wallpaper: WallpaperPage,
+  ramadan: RamadanPlannerPage,
+  games: GamesPage,
+  hajj: HajjGuidePage,
+  "activity-missing": MissingLetterActivity,
+  "activity-sound": SoundCheckActivity,
+  "activity-match": MatchActivity,
 };
 
 const PageLoader = () => (

@@ -8,6 +8,7 @@ import AuthPage from "./pages/Auth.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import { useAuth, AuthProvider } from "./hooks/use-auth";
+import { LocationProvider } from "./hooks/use-prayer";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,7 +59,9 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <AppRoutes />
+          <LocationProvider>
+            <AppRoutes />
+          </LocationProvider>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
